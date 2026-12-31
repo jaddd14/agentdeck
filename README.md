@@ -33,7 +33,7 @@
 
 <a name="overview"></a>
 
-## ✦ Overview
+## Overview
 
 AgentDeck brings day-to-day Linux operations into a focused web workspace. It is designed around readable results: job cards, file tools, system information and a record of activity, all accessible behind account boundaries.
 
@@ -43,20 +43,20 @@ The application uses a Python standard-library backend and a browser frontend th
 
 | | Area | Purpose |
 | :---: | :--- | :--- |
-| 📋 | **Jobs** | Inspect status, output and exit results as distinct cards. |
-| 📂 | **Workspace** | Browse file structure, search text and review file changes. |
-| 📊 | **System** | See CPU, memory, swap, storage and process information. |
-| 👤 | **Accounts** | Linux system-account authentication and optional local mode. |
-| 🛡️ | **Access** | Account-scoped guards, session protection and read-only controls. |
-| 🗂️ | **Audit** | Review structured activity records. |
+| <img src="assets/readme-icons/jobs.svg" width="22" height="22" alt="Jobs"> | **Jobs** | Inspect status, output and exit results as distinct cards. |
+| <img src="assets/readme-icons/workspace.svg" width="22" height="22" alt="Workspace"> | **Workspace** | Browse file structure, search text and review file changes. |
+| <img src="assets/readme-icons/system.svg" width="22" height="22" alt="System"> | **System** | See CPU, memory, swap, storage and process information. |
+| <img src="assets/readme-icons/accounts.svg" width="22" height="22" alt="Accounts"> | **Accounts** | Linux system-account authentication and optional local mode. |
+| <img src="assets/readme-icons/access.svg" width="22" height="22" alt="Access"> | **Access** | Account-scoped guards, session protection and read-only controls. |
+| <img src="assets/readme-icons/audit.svg" width="22" height="22" alt="Audit"> | **Audit** | Review structured activity records. |
 
 ---
 
 <a name="capabilities"></a>
 
-## ⚙️ Capabilities
+## Capabilities
 
-### 📋 Structured job information
+### Structured job information
 
 Instead of presenting all activity as one continuous stream, AgentDeck groups each job's information into its own card:
 
@@ -70,11 +70,11 @@ Instead of presenting all activity as one continuous stream, AgentDeck groups ea
 
 This presentation makes it easier for an operator to distinguish a completed task from one that is still running.
 
-### 📂 File workspace
+### File workspace
 
 The file interface includes directory browsing, text reading, search and an editor. The save design uses change detection and atomic replacement to reduce accidental overwrite and incomplete-write risks. Existing file permissions and ownership are part of the application access model.
 
-### 📈 System visibility
+### System visibility
 
 The system views consolidate host resource information:
 
@@ -83,7 +83,7 @@ The system views consolidate host resource information:
 - Process and service information
 - System journal viewing
 
-### 👤 Accounts and activity
+### Accounts and activity
 
 AgentDeck supports Linux PAM authentication and an optional local authentication mode. It includes account-scoped activity records, authorization checks and read-only controls. The operating system remains the authority for user privileges.
 
@@ -91,7 +91,7 @@ AgentDeck supports Linux PAM authentication and an optional local authentication
 
 <a name="architecture"></a>
 
-## 🧩 Architecture
+## Architecture
 
 | Layer | Responsibility |
 | :--- | :--- |
@@ -114,7 +114,7 @@ The implementation is intentionally lightweight: standard Python libraries and n
 
 <a name="security"></a>
 
-## 🛡️ Security & operational scope
+## Security & operational scope
 
 AgentDeck is an administrative interface, not a sandbox. Use it only with systems you own or have explicit authority to administer. Prefer private network access, HTTPS, dedicated least-privilege accounts and human confirmation for consequential operations.
 
@@ -136,7 +136,7 @@ Job and tab state is held in memory. An orderly service shutdown can stop runnin
 
 ---
 
-## 🖥️ Platform
+## Platform
 
 | Requirement | Support |
 | :--- | :--- |
@@ -150,7 +150,7 @@ Job and tab state is held in memory. An orderly service shutdown can stop runnin
 
 <a name="status"></a>
 
-## 📦 Project status
+## Project status
 
 | Resource | Link |
 | :--- | :--- |
@@ -166,7 +166,7 @@ Live CI and release badges reflect GitHub's published state. Deployment status s
 
 <a name="credits"></a>
 
-## 🤝 Credits
+## Credits
 
 <table>
   <tr>
