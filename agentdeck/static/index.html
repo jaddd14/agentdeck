@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentDeck — HTTP-Native VDS Control Plane</title>
+  <link rel="stylesheet" href="./static/app.css">
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <main id="login-view" class="login-shell" data-testid="login-view">
+    <section class="login-card" aria-labelledby="login-heading">
+      <div class="brand-row">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div>
+          <h1 id="login-heading" class="brand-title">AgentDeck</h1>
+          <p class="brand-sub">HTTP-Native VDS Control Plane &middot; Zero WebSockets</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form" method="post" autocomplete="on" data-testid="login-form">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="admin"
+            required
+            data-testid="login-username"
+          >
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter password"
+            required
+            data-testid="login-password"
+          >
+        </div>
+
+        <div id="login-error" class="alert alert-error hidden" role="alert" data-testid="login-error"></div>
+
+        <button id="login-submit" type="submit" class="btn btn-primary btn-full" data-testid="login-submit">
+          Sign in
+        </button>
+      </form>
+
+      <footer class="login-foot">
+        <span>Pure HTTPS &middot; Linux PAM / scrypt + CSRF + Audit</span>
+        <span id="login-version">v1.1.0</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="app-shell hidden" data-testid="app-view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mini">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <strong>AgentDeck</strong>
+          <span id="host-badge" class="pill pill-muted">VDS</span>
+        </div>
+
+        <nav class="main-nav" aria-label="Primary sections">
+          <button type="button" class="nav-btn active" data-section="terminal" data-testid="nav-terminal">Terminal</button>
+          <button type="button" class="nav-btn" data-section="files" data-testid="nav-files">Files</button>
+          <button type="button" class="nav-btn" data-section="system" data-testid="nav-system">System</button>
+          <button type="button" class="nav-btn" data-section="services" data-testid="nav-services">Services &amp; Logs</button>
+          <button type="button" class="nav-btn" data-section="audit" data-testid="nav-audit">Audit</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button
+          id="readonly-toggle"
+          type="button"
+          class="pill pill-rw"
+          title="Toggle Read-Only safety mode"
+          data-testid="readonly-toggle"
+        >
+          READ-WRITE
+        </button>
+        <span id="user-badge" class="pill pill-muted" data-testid="user-badge">user</span>
+        <button id="logout-btn" type="button" class="btn btn-ghost btn-sm" data-testid="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- SECTION: TERMINAL -->
+    <section id="section-terminal" class="panel-section active" data-testid="section-terminal">
+      <div class="tabbar-row">
+        <div id="terminal-tabs" class="terminal-tabs" role="tablist" aria-label="Terminal tabs" data-testid="terminal-tabs"></div>
+        <button id="new-tab-btn" type="button" class="btn btn-ghost btn-sm" data-testid="new-tab-btn">+ New Tab</button>
+      </div>
+
+      <div class="cwd-bar">
+        <label for="cwd-input" class="cwd-label">CWD</label>
+        <input id="cwd-input" type="text" class="mono-input" placeholder="/home/user" data-testid="cwd-input">
+        <button id="set-cwd-btn" type="button" class="btn btn-ghost btn-sm" data-testid="set-cwd-btn">Change Dir</button>
+        <div class="preset-chips" aria-label="Quick commands">
+          <button type="button" class="chip" data-cmd="pwd && ls -la">ls -la</button>
+          <button type="button" class="chip" data-cmd="git status -sb">git status</button>
+          <button type="button" class="chip" data-cmd="df -h">df -h</button>
+          <button type="button" class="chip" data-cmd="free -h">free -h</button>
+          <button type="button" class="chip" data-cmd="uname -a && uptime">sys</button>
+        </div>
+      </div>
+
+      <div class="composer-card">
+        <div class="composer-row">
+          <textarea
+            id="cmd-input"
+            class="cmd-input"
+            rows="2"
+            placeholder="Enter shell command... (Ctrl+Enter to run)"
+            aria-label="Shell command"
+            data-testid="cmd-input"
+          ></textarea>
+          <div class="composer-actions">
+            <select id="timeout-select" class="select-sm" aria-label="Command timeout" data-testid="timeout-select">
+              <option value="30">30s</option>
+              <option value="60" selected>60s</option>
+              <option value="180">180s</option>
+              <option value="300">300s</option>
+            </select>
+            <button id="run-btn" type="button" class="btn btn-primary" data-testid="run-btn">Run</button>
+            <button id="stop-btn" type="button" class="btn btn-danger hidden" data-testid="stop-btn">Stop</button>
+          </div>
+        </div>
+        <div id="readonly-banner" class="banner-warn hidden" data-testid="readonly-banner">
+          Read-Only mode is active. Shell execution and file writes are blocked; file viewing, search, telemetry, and logs remain available.
+        </div>
+      </div>
+
+      <div id="job-feed" class="job-feed" data-testid="job-feed"></div>
+    </section>
+
+    <!-- SECTION: FILES -->
+    <section id="section-files" class="panel-section" data-testid="section-files">
+      <div class="toolbar">
+        <input id="files-path-input" type="text" class="mono-input" placeholder="/path/to/dir" aria-label="Directory path" data-testid="files-path-input">
+        <button id="files-go-btn" type="button" class="btn btn-ghost btn-sm" data-testid="files-go-btn">Open</button>
+        <button id="files-up-btn" type="button" class="btn btn-ghost btn-sm" data-testid="files-up-btn">Up</button>
+        <input id="files-upload-input" type="file" class="hidden" data-testid="files-upload-input">
+        <button id="files-upload-btn" type="button" class="btn btn-primary btn-sm" data-testid="files-upload-btn">Upload</button>
+        <input id="files-search-input" type="text" class="mono-input" placeholder="Search text in folder..." aria-label="Search files" data-testid="files-search-input">
+        <button id="files-search-btn" type="button" class="btn btn-primary btn-sm" data-testid="files-search-btn">Search</button>
+      </div>
+
+      <div class="files-split">
+        <aside class="files-list-card">
+          <div class="card-head">
+            <span id="files-list-title">Directory</span>
+            <span id="files-list-count" class="pill pill-muted">0</span>
+          </div>
+          <div id="files-list" class="files-list" data-testid="files-list"></div>
+        </aside>
+
+        <div class="file-viewer-card">
+          <div class="card-head">
+            <span id="viewer-path" class="mono-truncate" data-testid="viewer-path">Select a file to inspect</span>
+            <div class="viewer-controls">
+              <label class="inline-label">Lines</label>
+              <input id="viewer-start" type="number" min="1" value="1" class="num-input" aria-label="Start line">
+              <span class="muted">-</span>
+              <input id="viewer-end" type="number" min="1" value="250" class="num-input" aria-label="End line">
+              <button id="viewer-reload-btn" type="button" class="btn btn-ghost btn-sm">Load</button>
+              <button id="viewer-edit-btn" type="button" class="btn btn-ghost btn-sm" data-testid="viewer-edit-btn">Edit</button>
+              <button id="viewer-save-btn" type="button" class="btn btn-primary btn-sm hidden" data-testid="viewer-save-btn">Save</button>
+              <button id="viewer-copy-btn" type="button" class="btn btn-ghost btn-sm">Copy</button>
+            </div>
+          </div>
+          <div id="viewer-meta" class="viewer-meta"></div>
+          <pre id="viewer-content" class="code-view" data-testid="viewer-content">No file selected.</pre>
+          <textarea id="viewer-editor" class="code-editor hidden" spellcheck="false" data-testid="viewer-editor"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: SYSTEM -->
+    <section id="section-system" class="panel-section" data-testid="section-system">
+      <div class="toolbar">
+        <strong class="section-title">System Telemetry</strong>
+        <button id="system-refresh-btn" type="button" class="btn btn-primary btn-sm" data-testid="system-refresh-btn">Refresh</button>
+      </div>
+
+      <div id="metrics-grid" class="metrics-grid" data-testid="metrics-grid"></div>
+
+      <div class="dual-grid">
+        <div class="table-card">
+          <div class="card-head">
+            <span>Top Processes</span>
+            <span id="proc-count" class="pill pill-muted">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>PID</th><th>User</th><th>CPU%</th><th>MEM%</th><th>Time</th><th>Command</th></tr>
+              </thead>
+              <tbody id="proc-tbody" data-testid="proc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="card-head">
+            <span>Listening Ports</span>
+            <span id="ports-count" class="pill pill-muted">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Proto</th><th>State</th><th>Local Address</th><th>Process</th></tr>
+              </thead>
+              <tbody id="ports-tbody" data-testid="ports-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: SERVICES & LOGS -->
+    <section id="section-services" class="panel-section" data-testid="section-services">
+      <div class="toolbar">
+        <input id="svc-filter-input" type="text" class="mono-input" placeholder="Filter systemd units..." aria-label="Filter services">
+        <button id="svc-refresh-btn" type="button" class="btn btn-ghost btn-sm">Refresh Units</button>
+        <input id="journal-unit-input" type="text" class="mono-input" placeholder="Unit for journalctl (optional)" aria-label="Journal unit">
+        <select id="journal-lines-select" class="select-sm" aria-label="Journal lines">
+          <option value="50">50 lines</option>
+          <option value="100" selected>100 lines</option>
+          <option value="250">250 lines</option>
+          <option value="500">500 lines</option>
+        </select>
+        <button id="journal-load-btn" type="button" class="btn btn-primary btn-sm">Load Logs</button>
+      </div>
+
+      <div class="dual-grid">
+        <div class="table-card">
+          <div class="card-head">
+            <span>Systemd Units</span>
+            <span id="svc-count" class="pill pill-muted">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Unit</th><th>Active</th><th>Sub</th><th>Description</th></tr>
+              </thead>
+              <tbody id="svc-tbody" data-testid="svc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="card-head">
+            <span id="journal-title">Journald Logs</span>
+            <button id="journal-copy-btn" type="button" class="btn btn-ghost btn-sm">Copy</button>
+          </div>
+          <pre id="journal-output" class="code-view" data-testid="journal-output">Click "Load Logs" or select a systemd unit.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: AUDIT -->
+    <section id="section-audit" class="panel-section" data-testid="section-audit">
+      <div class="toolbar">
+        <strong class="section-title">Security Audit Log</strong>
+        <button id="audit-refresh-btn" type="button" class="btn btn-primary btn-sm" data-testid="audit-refresh-btn">Refresh</button>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Timestamp (UTC)</th><th>Event</th><th>Actor</th><th>IP</th><th>Status</th><th>Details</th></tr>
+            </thead>
+            <tbody id="audit-tbody" data-testid="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./static/app.js" defer></script>
+</body>
+</html>

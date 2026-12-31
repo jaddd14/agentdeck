@@ -1,0 +1,27 @@
+[Unit]
+Description=AgentDeck HTTP-Native VDS Control Plane (PAM Mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Runs as root solely to verify system accounts via PAM (/etc/shadow)
+# and drop privileges (setgroups/setgid/setuid) to each logged-in user.
+# Root web login is disabled by default (allow_root = false in config.toml).
+User=root
+Group=root
+WorkingDirectory=/opt/agentdeck
+ExecStart=/usr/bin/python3 -m agentdeck serve -c /etc/agentdeck/config.toml
+Restart=on-failure
+RestartSec=3
+
+# Hardening compatible with PAM + interactive shell sessions:
+# - PrivateTmp is intentionally omitted so shell jobs share the host /tmp.
+# - UMask=0022 ensures files created in user shells get standard 0644/0755 permissions.
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+# Drop-in Caddy reverse proxy snippet for AgentDeck under a secret subpath.
+
+handle_path /ops-change-me/shell/* {
+    reverse_proxy 127.0.0.1:8787
+}

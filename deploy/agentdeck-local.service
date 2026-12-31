@@ -1,0 +1,25 @@
+[Unit]
+Description=AgentDeck HTTP-Native VDS Control Plane (Unprivileged Local Mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dots
+Group=dots
+WorkingDirectory=/opt/agentdeck
+ExecStart=/usr/bin/python3 -m agentdeck serve -c /etc/agentdeck/config.toml
+Restart=on-failure
+RestartSec=3
+
+# Strict zero-root hardening for auth_mode = "local"
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
