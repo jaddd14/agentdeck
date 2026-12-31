@@ -1,80 +1,190 @@
-<p align="center">
-  <img src="assets/banner.jpg" alt="AgentDeck — Linux operations console" width="100%">
-</p>
-
 <h1 align="center">AgentDeck</h1>
 
 <p align="center">
-  <strong>Linux operations, made clear.</strong><br>
-  A lightweight, self-hosted web console for people and supervised development workflows.
+  <strong>A modern Linux operations console.</strong><br>
+  Structured results, file management and host visibility in one lightweight web interface.
 </p>
 
 <p align="center">
-  <a href="https://github.com/jaddd14/agentdeck/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jaddd14/agentdeck/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/jaddd14/agentdeck/actions/workflows/ci.yml"><img alt="CI workflow" src="https://github.com/jaddd14/agentdeck/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <img alt="Linux" src="https://img.shields.io/badge/Platform-Linux-171717?style=flat-square&logo=linux&logoColor=white">
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-blue?style=flat-square"></a>
+  <img alt="HTTP" src="https://img.shields.io/badge/Transport-HTTP-2463EB?style=flat-square">
+  <img alt="PAM" src="https://img.shields.io/badge/Authentication-PAM-475569?style=flat-square">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-15803D?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/jaddd14/agentdeck/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/jaddd14/agentdeck?style=flat-square&logo=github&label=Stars"></a>
+  <a href="https://github.com/jaddd14/agentdeck/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/jaddd14/agentdeck?style=flat-square&logo=github"></a>
+  <a href="https://github.com/jaddd14/agentdeck/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/jaddd14/agentdeck?style=flat-square&logo=github&label=Release"></a>
 </p>
 
 <p align="center">
   <a href="#overview">Overview</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#access-and-safety">Access &amp; safety</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#security">Security</a> ·
+  <a href="#status">Status</a> ·
+  <a href="#credits">Credits</a>
 </p>
 
 ---
 
-## Overview
+<a name="overview"></a>
 
-AgentDeck organizes routine Linux operations into a clean browser interface. Instead of making every result look like a stream of terminal characters, it presents structured job cards alongside file tools and system information.
+## ✦ Overview
 
-Its lightweight Python backend and browser frontend communicate using ordinary HTTP. The interface does not require WebSockets or third-party Python runtime packages.
+AgentDeck brings day-to-day Linux operations into a focused web workspace. It is designed around readable results: job cards, file tools, system information and a record of activity, all accessible behind account boundaries.
 
-## Features
+The application uses a Python standard-library backend and a browser frontend that communicates over ordinary HTTP. The interface does not require WebSockets. The project is intended for authorized server operators and supervised development workflows; it is not a general-purpose isolation boundary.
 
-| Workspace | What it offers |
+### At a glance
+
+| | Area | Purpose |
+| :---: | :--- | :--- |
+| 📋 | **Jobs** | Inspect status, output and exit results as distinct cards. |
+| 📂 | **Workspace** | Browse file structure, search text and review file changes. |
+| 📊 | **System** | See CPU, memory, swap, storage and process information. |
+| 👤 | **Accounts** | Linux system-account authentication and optional local mode. |
+| 🛡️ | **Access** | Account-scoped guards, session protection and read-only controls. |
+| 🗂️ | **Audit** | Review structured activity records. |
+
+---
+
+<a name="capabilities"></a>
+
+## ⚙️ Capabilities
+
+### 📋 Structured job information
+
+Instead of presenting all activity as one continuous stream, AgentDeck groups each job's information into its own card:
+
+| Field | Meaning |
 | :--- | :--- |
-| **Job cards** | Standard output, errors, exit status, duration and job state presented together. |
-| **Files** | Directory browsing, text search and an editor with atomic saves and change detection. |
-| **System overview** | CPU, memory, disk, process and service information in one interface. |
-| **Accounts** | Linux PAM authentication and an optional local authentication mode. |
-| **Audit** | Structured records of activity, scoped according to account privileges. |
+| Status | Running, completed or other recorded terminal state |
+| Standard output | What the job reported |
+| Error output | Diagnostics reported separately |
+| Exit status | Outcome reported by the process |
+| Duration | Elapsed time recorded for the job |
 
-## Design principles
+This presentation makes it easier for an operator to distinguish a completed task from one that is still running.
 
-- **Clarity:** visible job status and results rather than opaque terminal state.
-- **Simplicity:** a small Python standard-library backend and a browser UI.
-- **Account boundaries:** authentication and file access checks are part of the application design.
-- **Transparency:** activity records and system information help operators understand what happened.
+### 📂 File workspace
 
-## Access and safety
+The file interface includes directory browsing, text reading, search and an editor. The save design uses change detection and atomic replacement to reduce accidental overwrite and incomplete-write risks. Existing file permissions and ownership are part of the application access model.
 
-AgentDeck is an administrative interface; it is not a sandbox or a replacement for operating-system permissions. Use it only on systems you own or are authorized to administer. Prefer private access, HTTPS, dedicated least-privilege accounts and human review of consequential operations. Avoid public exposure of privileged shell access.
+### 📈 System visibility
 
-The source includes session and CSRF controls, file access checks, read-only mode and audit facilities. These controls are defense in depth, not proof of isolation. In particular, job history is held in memory and running jobs may be stopped by an orderly service shutdown. Reconnect and third-party browser compatibility should be independently tested.
+The system views consolidate host resource information:
 
-See [SECURITY.md](SECURITY.md) for reporting security issues.
+- CPU and memory usage
+- Swap and disk capacity
+- Process and service information
+- System journal viewing
 
-## Platform
+### 👤 Accounts and activity
 
-- Linux
-- Python 3.10 or later (JSON configuration on Python 3.10; TOML requires 3.11 or later)
-- System PAM and host utilities as needed by the selected features
+AgentDeck supports Linux PAM authentication and an optional local authentication mode. It includes account-scoped activity records, authorization checks and read-only controls. The operating system remains the authority for user privileges.
 
-## Project resources
+---
 
-| Resource | Purpose |
+<a name="architecture"></a>
+
+## 🧩 Architecture
+
+| Layer | Responsibility |
 | :--- | :--- |
-| [Changelog](CHANGELOG.md) | Changes between project versions |
-| [CI](https://github.com/jaddd14/agentdeck/actions/workflows/ci.yml) | Current automated test status |
-| [Contributing](CONTRIBUTING.md) | Contribution guidelines |
-| [Security](SECURITY.md) | Security reporting |
-| [License](LICENSE) | MIT license |
+| Browser | Presentation, input and rendering of job and file information |
+| HTTP application | Request handling and application access checks |
+| Account layer | Authentication and user context |
+| Workspace services | Job, file and system information |
+| Operating system | Process, filesystem and account permissions |
+
+The implementation is intentionally lightweight: standard Python libraries and native operating-system facilities where needed, with no third-party Python runtime packages.
+
+### Engineering priorities
+
+- **Readable by design:** distinguish output, errors, state and timing.
+- **Small dependency surface:** standard-library-first implementation.
+- **Explicit boundaries:** account permissions and application safeguards are complementary.
+- **Maintainable interfaces:** separate components for configuration, accounts, job information, file tools and system data.
+
+---
+
+<a name="security"></a>
+
+## 🛡️ Security & operational scope
+
+AgentDeck is an administrative interface, not a sandbox. Use it only with systems you own or have explicit authority to administer. Prefer private network access, HTTPS, dedicated least-privilege accounts and human confirmation for consequential operations.
+
+| Control | Role |
+| :--- | :--- |
+| Authentication | Establishes an account's identity |
+| Session and CSRF controls | Helps protect authenticated browser interactions |
+| File access checks | Applies application and operating-system constraints |
+| Read-only mode | Restricts state-changing operations |
+| Audit records | Supports review of recorded activity |
+
+These controls are defense in depth and do not establish complete isolation. Do not expose privileged shell access publicly. Independent review is recommended before production use.
+
+For security disclosures, see [SECURITY.md](SECURITY.md).
+
+### Operational limits
+
+Job and tab state is held in memory. An orderly service shutdown can stop running jobs. A browser reconnect and a service restart are separate reliability scenarios; third-party browser compatibility should be independently tested.
+
+---
+
+## 🖥️ Platform
+
+| Requirement | Support |
+| :--- | :--- |
+| Operating system | Linux |
+| Python | 3.10 or later |
+| Configuration formats | JSON on 3.10; TOML on 3.11+ |
+| Transport | HTTP/HTTPS |
+| Host components | PAM and system utilities as applicable |
+
+---
+
+<a name="status"></a>
+
+## 📦 Project status
+
+| Resource | Link |
+| :--- | :--- |
+| Releases and tags | [GitHub Releases](https://github.com/jaddd14/agentdeck/releases) |
+| Version history | [CHANGELOG.md](CHANGELOG.md) |
+| Automated checks | [GitHub Actions](https://github.com/jaddd14/agentdeck/actions) |
+| Issue tracker | [GitHub Issues](https://github.com/jaddd14/agentdeck/issues) |
+| Contribution guidelines | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+Live CI and release badges reflect GitHub's published state. Deployment status should be based on verified deployments.
+
+---
+
+<a name="credits"></a>
+
+## 🤝 Credits
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/jaddd14"><img src="https://github.com/jaddd14.png?size=80" width="64" alt="jaddd14"><br><strong>jaddd14</strong></a><br><sub>Creator &amp; maintainer</sub></td>
+    <td align="center"><img src="https://img.shields.io/badge/OpenAI-GPT-111827?style=for-the-badge" alt="GPT"><br><strong>GPT</strong><br><sub>AI-assisted review &amp; documentation</sub></td>
+    <td align="center"><img src="https://img.shields.io/badge/Google-Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini"><br><strong>Gemini</strong><br><sub>AI-assisted development</sub></td>
+  </tr>
+</table>
+
+AgentDeck is maintained by its author and welcomes contributions. AI assistance is acknowledged here separately from GitHub's commit-based contributor records.
+
+### Related project
+
+[**GitCode Agent**](https://github.com/jaddd14/gitcode-agent) — an open-source terminal coding agent from the same maintainer.
 
 ---
 
 <p align="center">
-  <sub>AgentDeck · Open source · MIT</sub>
+  <strong>AgentDeck</strong><br>
+  <sub>Open source · <a href="LICENSE">MIT License</a></sub>
 </p>
